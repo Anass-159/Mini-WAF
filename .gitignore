@@ -1,0 +1,11 @@
+# Données : voir README, licences tierces et taille
+data/
+# Journal des requêtes de la démo
+reports/waf_events.jsonl
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+*.zip
+.venv/
+venv/
+cmnds.txt

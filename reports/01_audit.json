@@ -1,0 +1,146 @@
+{
+  "raw": {
+    "normalTrafficTraining": 36000,
+    "normalTrafficTest": 36000,
+    "anomalousTrafficTest": 25065
+  },
+  "headers": {
+    "accept": {
+      "n_normal": 1,
+      "n_anomalous": 1,
+      "shared": 1,
+      "examples": []
+    },
+    "accept-charset": {
+      "n_normal": 1,
+      "n_anomalous": 1,
+      "shared": 1,
+      "examples": []
+    },
+    "accept-encoding": {
+      "n_normal": 1,
+      "n_anomalous": 1,
+      "shared": 1,
+      "examples": []
+    },
+    "accept-language": {
+      "n_normal": 1,
+      "n_anomalous": 1,
+      "shared": 1,
+      "examples": []
+    },
+    "cache-control": {
+      "n_normal": 1,
+      "n_anomalous": 1,
+      "shared": 1,
+      "examples": []
+    },
+    "connection": {
+      "n_normal": 1,
+      "n_anomalous": 1,
+      "shared": 1,
+      "examples": []
+    },
+    "content-length": {
+      "n_normal": 120,
+      "n_anomalous": 382,
+      "shared": 120,
+      "examples": [
+        "100",
+        "101"
+      ]
+    },
+    "content-type": {
+      "n_normal": 1,
+      "n_anomalous": 1,
+      "shared": 1,
+      "examples": []
+    },
+    "cookie": {
+      "n_normal": 72000,
+      "n_anomalous": 25065,
+      "shared": 0,
+      "examples": []
+    },
+    "host": {
+      "n_normal": 1,
+      "n_anomalous": 2,
+      "shared": 1,
+      "examples": [
+        "localhost:9090"
+      ]
+    },
+    "pragma": {
+      "n_normal": 1,
+      "n_anomalous": 1,
+      "shared": 1,
+      "examples": []
+    },
+    "user-agent": {
+      "n_normal": 1,
+      "n_anomalous": 1,
+      "shared": 1,
+      "examples": []
+    }
+  },
+  "method_by_label": {
+    "0": {
+      "GET": 56000,
+      "POST": 16000,
+      "PUT": 0
+    },
+    "1": {
+      "GET": 15088,
+      "POST": 9580,
+      "PUT": 397
+    }
+  },
+  "paths_only_anomalous": 1605,
+  "pct_anomalous_on_unseen_path": 0.21974865350089767,
+  "conflicting_rows": 0,
+  "dedup": {
+    "0": 18640,
+    "1": 15868
+  },
+  "duplicate_rate": {
+    "0": 0.741111111111111,
+    "1": 0.3669259924197088
+  },
+  "family_by_label": {
+    "0": {
+      "other_attack": 0,
+      "sqli": 2,
+      "unclear": 18638,
+      "xss": 0
+    },
+    "1": {
+      "other_attack": 2182,
+      "sqli": 1218,
+      "unclear": 11516,
+      "xss": 952
+    }
+  },
+  "length": {
+    "count": 34508.0,
+    "mean": 167.0,
+    "std": 97.0,
+    "min": 6.0,
+    "50%": 103.0,
+    "90%": 292.0,
+    "95%": 301.0,
+    "99%": 330.0,
+    "max": 438.0
+  },
+  "split": {
+    "0": {
+      "test": 4358,
+      "train": 10293,
+      "val": 3989
+    },
+    "1": {
+      "test": 2789,
+      "train": 11624,
+      "val": 1455
+    }
+  }
+}

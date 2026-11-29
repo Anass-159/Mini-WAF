@@ -1,0 +1,249 @@
+{
+  "thresholds": {
+    "tfidf": 0.4307248420252232,
+    "ensemble": 0.2871799468994141,
+    "ensemble+canon": 0.28717988729476934
+  },
+  "benign_fp": {
+    "tfidf/val": 0.0017528483786152498,
+    "tfidf/test": 0.006081337894336754,
+    "ensemble/val": 0.0018624014022787028,
+    "ensemble/test": 0.0022382701972211666,
+    "ensemble+canon/val": 0.0018624014022787028,
+    "ensemble+canon/test": 0.0022382701972211666
+  },
+  "benign_fp_by_source": {
+    "tfidf/val": {
+      "csic": 0.0,
+      "docs": 0.0027,
+      "ecml": 0.0,
+      "header": 0.0,
+      "natural": 0.0022,
+      "synthetic": 0.0044
+    },
+    "tfidf/test": {
+      "csic": 0.0,
+      "ecml": 0.0003,
+      "header": 0.0,
+      "natural": 0.0026,
+      "synthetic": 0.0485
+    },
+    "ensemble/val": {
+      "csic": 0.0,
+      "docs": 0.0023,
+      "ecml": 0.0009,
+      "header": 0.0006,
+      "natural": 0.0025,
+      "synthetic": 0.0044
+    },
+    "ensemble/test": {
+      "csic": 0.0,
+      "ecml": 0.0001,
+      "header": 0.0,
+      "natural": 0.0018,
+      "synthetic": 0.0148
+    },
+    "ensemble+canon/val": {
+      "csic": 0.0,
+      "docs": 0.0023,
+      "ecml": 0.0009,
+      "header": 0.0006,
+      "natural": 0.0025,
+      "synthetic": 0.0044
+    },
+    "ensemble+canon/test": {
+      "csic": 0.0,
+      "ecml": 0.0001,
+      "header": 0.0,
+      "natural": 0.0018,
+      "synthetic": 0.0148
+    }
+  },
+  "recall": {
+    "val": {
+      "identité": {
+        "tfidf": 0.9783,
+        "ensemble": 0.9867,
+        "ensemble+canon": 0.9867,
+        "n": 1200
+      },
+      "casse_aléatoire": {
+        "tfidf": 0.9783,
+        "ensemble": 0.9867,
+        "ensemble+canon": 0.9867,
+        "n": 1200
+      },
+      "double_encodage": {
+        "tfidf": 0.9783,
+        "ensemble": 0.9867,
+        "ensemble+canon": 0.9867,
+        "n": 1200
+      },
+      "quintuple_encodage": {
+        "tfidf": 0.1483,
+        "ensemble": 0.05,
+        "ensemble+canon": 0.9758,
+        "n": 1200
+      },
+      "espaces_multiples": {
+        "tfidf": 0.9783,
+        "ensemble": 0.975,
+        "ensemble+canon": 0.9825,
+        "n": 1200
+      },
+      "octets_nuls": {
+        "tfidf": 0.9708,
+        "ensemble": 0.9492,
+        "ensemble+canon": 0.985,
+        "n": 1200
+      },
+      "percent_u": {
+        "tfidf": 0.1792,
+        "ensemble": 0.1242,
+        "ensemble+canon": 0.9758,
+        "n": 1200
+      },
+      "echappement_json": {
+        "tfidf": 0.8242,
+        "ensemble": 0.7092,
+        "ensemble+canon": 0.9858,
+        "n": 1200
+      },
+      "pleine_chasse": {
+        "tfidf": 0.7383,
+        "ensemble": 0.8017,
+        "ensemble+canon": 0.9858,
+        "n": 1200
+      },
+      "commentaires_sql": {
+        "tfidf": 0.9821,
+        "ensemble": 0.9901,
+        "ensemble+canon": 0.9901,
+        "n": 504
+      },
+      "mysql_executable": {
+        "tfidf": 0.9623,
+        "ensemble": 0.9762,
+        "ensemble+canon": 0.9782,
+        "n": 504
+      },
+      "sauts_de_ligne_sql": {
+        "tfidf": 0.877,
+        "ensemble": 0.6825,
+        "ensemble+canon": 0.9524,
+        "n": 504
+      },
+      "entites_html": {
+        "tfidf": 0.9829,
+        "ensemble": 0.9861,
+        "ensemble+canon": 0.9914,
+        "n": 935
+      },
+      "entites_html_hex": {
+        "tfidf": 0.9861,
+        "ensemble": 0.9893,
+        "ensemble+canon": 0.9914,
+        "n": 935
+      },
+      "remplissage_2000": {
+        "tfidf": 0.0717,
+        "ensemble": 0.9742,
+        "ensemble+canon": 0.975,
+        "n": 1200
+      }
+    },
+    "test": {
+      "identité": {
+        "tfidf": 0.9758,
+        "ensemble": 0.9825,
+        "ensemble+canon": 0.9825,
+        "n": 1200
+      },
+      "casse_aléatoire": {
+        "tfidf": 0.9758,
+        "ensemble": 0.9825,
+        "ensemble+canon": 0.9825,
+        "n": 1200
+      },
+      "double_encodage": {
+        "tfidf": 0.9758,
+        "ensemble": 0.9825,
+        "ensemble+canon": 0.9825,
+        "n": 1200
+      },
+      "quintuple_encodage": {
+        "tfidf": 0.1325,
+        "ensemble": 0.0575,
+        "ensemble+canon": 0.9767,
+        "n": 1200
+      },
+      "espaces_multiples": {
+        "tfidf": 0.9758,
+        "ensemble": 0.9717,
+        "ensemble+canon": 0.9808,
+        "n": 1200
+      },
+      "octets_nuls": {
+        "tfidf": 0.97,
+        "ensemble": 0.9417,
+        "ensemble+canon": 0.9825,
+        "n": 1200
+      },
+      "percent_u": {
+        "tfidf": 0.155,
+        "ensemble": 0.1325,
+        "ensemble+canon": 0.9767,
+        "n": 1200
+      },
+      "echappement_json": {
+        "tfidf": 0.8317,
+        "ensemble": 0.7183,
+        "ensemble+canon": 0.9833,
+        "n": 1200
+      },
+      "pleine_chasse": {
+        "tfidf": 0.7458,
+        "ensemble": 0.805,
+        "ensemble+canon": 0.9833,
+        "n": 1200
+      },
+      "commentaires_sql": {
+        "tfidf": 0.9737,
+        "ensemble": 0.9846,
+        "ensemble+canon": 0.9846,
+        "n": 1103
+      },
+      "mysql_executable": {
+        "tfidf": 0.9583,
+        "ensemble": 0.9746,
+        "ensemble+canon": 0.9764,
+        "n": 1103
+      },
+      "sauts_de_ligne_sql": {
+        "tfidf": 0.884,
+        "ensemble": 0.7335,
+        "ensemble+canon": 0.9565,
+        "n": 1103
+      },
+      "entites_html": {
+        "tfidf": 0.9792,
+        "ensemble": 0.9817,
+        "ensemble+canon": 0.9883,
+        "n": 1200
+      },
+      "entites_html_hex": {
+        "tfidf": 0.9808,
+        "ensemble": 0.9858,
+        "ensemble+canon": 0.9883,
+        "n": 1200
+      },
+      "remplissage_2000": {
+        "tfidf": 0.0867,
+        "ensemble": 0.9667,
+        "ensemble+canon": 0.9675,
+        "n": 1200
+      }
+    }
+  },
+  "model": "ensemble.pt"
+}
