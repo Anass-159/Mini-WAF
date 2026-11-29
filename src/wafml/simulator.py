@@ -100,5 +100,6 @@ def routes(waf):
         return JSONResponse(out)
 
     return [Route("/", page("index.html", "text/html")), Route("/app.js", page("app.js", "text/javascript")),
+            Route("/fx.js", page("fx.js", "text/javascript")), Route("/gsap.min.js", page("gsap.min.js", "text/javascript")),
             Route("/style.css", page("style.css", "text/css")), Route("/api/cases", cases), Route("/api/config", config),
             Route("/api/send", send, methods=["POST"])]

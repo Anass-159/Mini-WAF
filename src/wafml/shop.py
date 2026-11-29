@@ -15,15 +15,15 @@ esc = html.escape
 
 # id, nom, prix, catégorie, format, description, illustration, teinte de fond
 PRODUCTS = [
-    (1, "Jambon ibérique", 85, "Charcuterie", "Pièce, 4,5 kg", "Affiné vingt-quatre mois, au goût de noisette.", "ham", "#f0d9cf"),
-    (2, "Vin Rioja", 12, "Cave", "Bouteille, 75 cl", "Un tempranillo souple, aux notes de cerise et de vanille.", "wine", "#e6d5dc"),
-    (3, "Fromage Manchego", 20, "Crèmerie", "Demi-meule, 750 g", "Lait de brebis, douze mois d’affinage.", "cheese", "#f5e6bd"),
-    (4, "Huile d'olive", 9, "Épicerie", "Bouteille, 50 cl", "Première pression à froid, fruité vert.", "oil", "#dfe6c4"),
-    (5, "Olives Manzanilla", 6, "Épicerie", "Bocal, 350 g", "Charnues et croquantes, en saumure douce.", "jar-olive", "#dde5cf"),
-    (6, "Safran en filaments", 14, "Épices", "Boîte, 2 g", "Récolté et émondé à la main.", "tin", "#f4d9c0"),
-    (7, "Amandes Marcona", 11, "Épicerie", "Sachet, 250 g", "Grillées, puis relevées de fleur de sel.", "almond", "#efe0cc"),
-    (8, "Miel de romarin", 8, "Épicerie", "Pot, 400 g", "Clair et parfumé, récolté au printemps.", "jar-honey", "#f6e2b3"),
-    (9, "Chorizo doux", 13, "Charcuterie", "Pièce, 400 g", "Paprika fumé et séchage lent.", "chorizo", "#f1d3c8"),
+    (1, "Jambon ibérique", 85, "Charcuterie", "Pièce, 4,5 kg", "Affiné vingt-quatre mois, au goût de noisette.", "ham", "#ffc2cf"),
+    (2, "Vin Rioja", 12, "Cave", "Bouteille, 75 cl", "Un tempranillo souple, aux notes de cerise et de vanille.", "wine", "#ffb27a"),
+    (3, "Fromage Manchego", 20, "Crèmerie", "Demi-meule, 750 g", "Lait de brebis, douze mois d’affinage.", "cheese", "#8cc8ff"),
+    (4, "Huile d'olive", 9, "Épicerie", "Bouteille, 50 cl", "Première pression à froid, fruité vert.", "oil", "#ffd24a"),
+    (5, "Olives Manzanilla", 6, "Épicerie", "Bocal, 350 g", "Charnues et croquantes, en saumure douce.", "jar-olive", "#ffa8bd"),
+    (6, "Safran en filaments", 14, "Épices", "Boîte, 2 g", "Récolté et émondé à la main.", "tin", "#b9e3c6"),
+    (7, "Amandes Marcona", 11, "Épicerie", "Sachet, 250 g", "Grillées, puis relevées de fleur de sel.", "almond", "#b7b5ff"),
+    (8, "Miel de romarin", 8, "Épicerie", "Pot, 400 g", "Clair et parfumé, récolté au printemps.", "jar-honey", "#7fd6c2"),
+    (9, "Chorizo doux", 13, "Charcuterie", "Pièce, 400 g", "Paprika fumé et séchage lent.", "chorizo", "#ffd98a"),
 ]
 BY_NAME = {p[1]: p for p in PRODUCTS}
 CATS = ["Charcuterie", "Cave", "Crèmerie", "Épicerie", "Épices"]
@@ -77,7 +77,7 @@ def wants_html(request):
     return "text/html" in request.headers.get("accept", "")
 
 
-def page(title, body, status=200):
+def page(title, body, status=200, lead=""):
     nav = "".join(f'<a href="/search?q=&amp;cat={i}">{c}</a>' for i, c in enumerate(CATS))
     return HTMLResponse(f"""<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} | Casa Almendro</title>
@@ -88,17 +88,17 @@ def page(title, body, status=200):
 <input id="q" name="q" placeholder="Rechercher un produit" autocomplete="off"><button>Rechercher</button></form>
 <nav class="links" aria-label="Compte"><a href="/login">Mon compte</a><a href="/panier">Panier <b id="count">0</b></a></nav></div>
 <nav class="cats wrap" aria-label="Rayons"><a href="/search?q=">Tous les produits</a>{nav}</nav></header>
-<main id="contenu" class="wrap">{body}</main>
+<main id="contenu">{lead}<div class="wrap">{body}</div></main>
 <footer class="foot"><div class="wrap"><p><b>Casa Almendro</b><br>Boutique et données fictives, créées pour un projet académique.</p>
 <p>Site volontairement vulnérable : démonstration locale, aucune commande n’est réelle.</p></div></footer>
-<script src="/static/shop.js" defer></script></body></html>""", status)
+<script src="/static/gsap.min.js" defer></script><script src="/static/shop.js" defer></script></body></html>""", status)
 
 
 def card(name, price):
     p = BY_NAME.get(name)
     if p is None:  # ligne qui n'est pas un produit : c'est ce qu'une injection SQL fait apparaître
         return f'<article class="card odd"><div class="pic">?</div><div class="info"><h3>{esc(str(name))}</h3><p class="price">{esc(euros(price))}</p></div></article>'
-    return (f'<article class="card"><a href="/produit/{p[0]}"><div class="pic" style="background:{p[7]}">{art(p[6])}</div>'
+    return (f'<article class="card"><a href="/produit/{p[0]}"><div class="pic" style="--tint:{p[7]}">{art(p[6])}</div>'
             f'<div class="info"><p class="cat">{p[3]}</p><h3>{esc(p[1])}</h3><p class="fmt">{p[4]}</p></div></a>'
             f'<div class="buy"><p class="price">{euros(price)}</p>'
             f'<button type="button" data-add="{p[0]}" aria-label="Ajouter {esc(p[1])} au panier">Ajouter</button></div></article>')
@@ -118,15 +118,19 @@ def sql_error(request, e):
 async def index(request):
     if not wants_html(request):
         return HTMLResponse("<h1>Boutique de démo</h1><form action=/search><input name=q><button>Chercher</button></form>")
-    trio = "".join(f'<div style="background:{BY_NAME[n][7]}">{art(BY_NAME[n][6])}</div>'
-                   for n in ("Huile d'olive", "Fromage Manchego", "Vin Rioja", "Jambon ibérique"))
-    return page("Accueil", f"""<section class="hero"><div><h1>Le goût de l’Espagne, choisi avec soin</h1>
+    floats = "".join(f'<div class="float" style="--s:{s};--l:{left};--t:{t}">{art(k)}</div>' for k, s, left, t in
+                     (("ham", 46, 6, 8), ("wine", 44, 46, 4), ("cheese", 42, 8, 50), ("oil", 34, 64, 40), ("jar-olive", 33, 40, 56)))
+    aisles = "".join(f'<a class="aisle" href="/search?q=&amp;cat={i}" style="--tint:{p[7]}">{c}{art(p[6])}</a>'
+                     for i, c in enumerate(CATS) for p in [next(x for x in PRODUCTS if x[3] == c)])
+    hero = f"""<section class="hero"><div class="sun" aria-hidden="true">{floats}</div><div class="wrap"><div class="say">
+<h1><i><span>Le goût</span></i> <i><span>de l’Espagne</span></i> <i><span>en grand.</span></i></h1>
 <p>Jambons affinés, huiles de première pression et fromages de brebis, réunis dans une petite sélection de saison.</p>
-<a class="btn" href="/search?q=">Découvrir la sélection</a></div><div class="mosaic">{trio}</div></section>
+<a class="btn" href="/search?q=">Découvrir la sélection</a></div></div></section>"""
+    return page("Accueil", f"""<h2>Par rayon</h2><div class="aisles">{aisles}</div>
 <h2>Les incontournables</h2>{grid([p[:3] for p in PRODUCTS[:8]])}
 <section class="greet"><div><h2>Une attention personnalisée</h2><p>Indiquez votre prénom pour ouvrir votre carte de bienvenue.</p></div>
 <form action="/hello"><label class="sr" for="name">Votre prénom</label><input id="name" name="name" placeholder="Votre prénom" autocomplete="off">
-<button>Ouvrir ma carte</button></form></section>""")
+<button>Ouvrir ma carte</button></form></section>""", lead=hero)
 
 
 async def search(request):
@@ -155,7 +159,7 @@ async def product(request):
     if p is None:
         return page("Introuvable", '<section class="note"><h1>Produit introuvable</h1><a class="btn" href="/search?q=">Voir tous les produits</a></section>', 404)
     also = [x[:3] for x in PRODUCTS if x[0] != p[0]][:4]
-    return page(p[1], f"""<section class="detail"><div class="pic" style="background:{p[7]}">{art(p[6])}</div><div>
+    return page(p[1], f"""<section class="detail"><div class="pic" style="--tint:{p[7]}">{art(p[6])}</div><div>
 <p class="cat">{p[3]}</p><h1>{esc(p[1])}</h1><p class="lead">{p[5]}</p><p class="fmt">{p[4]}</p><p class="price big">{euros(p[2])}</p>
 <button type="button" class="btn" data-add="{p[0]}">Ajouter au panier</button>
 <form id="review"><h2>Laisser un avis</h2><label for="rv">Votre avis</label><textarea id="rv" rows="3" maxlength="2000" required></textarea>
@@ -228,4 +232,5 @@ app = Starlette(routes=[
     Route("/", index), Route("/search", search), Route("/produit/{pid:int}", product), Route("/login", login_page),
     Route("/login", login, methods=["POST"]), Route("/hello", hello), Route("/panier", basket),
     Route("/catalogue.json", catalog), Route("/comment", comment, methods=["POST"]),
-    Route("/static/shop.css", static("shop.css", "text/css")), Route("/static/shop.js", static("shop.js", "text/javascript"))])
+    Route("/static/shop.css", static("shop.css", "text/css")), Route("/static/shop.js", static("shop.js", "text/javascript")),
+    Route("/static/gsap.min.js", static("gsap.min.js", "text/javascript"))])

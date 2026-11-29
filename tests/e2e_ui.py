@@ -40,6 +40,14 @@ try:
 
         # --- navigation légitime complète à travers le WAF : rien ne doit être bloqué
         pg.goto(PROXY + "/")
+        pg.wait_for_timeout(2300)
+        check("GSAP chargé dans la boutique", pg.evaluate("() => typeof gsap === 'object'"))
+        pg.screenshot(path=shots / "shop_hero.png")
+        for y in range(0, 4000, 500):
+            pg.mouse.wheel(0, 500)
+            pg.wait_for_timeout(250)
+        pg.wait_for_timeout(1000)
+        check("tout est révélé au défilement", pg.evaluate("() => [...document.querySelectorAll('.card, .aisle, .greet')].every(e => getComputedStyle(e).opacity === '1')"))
         pg.screenshot(path=shots / "shop_home.png", full_page=True)
         for i in range(5):
             pg.goto(PROXY + "/search?q=&cat=%d" % i)
@@ -48,9 +56,12 @@ try:
         check("catalogue complet", pg.locator(".card").count() == 9)
         for i in range(1, 10):
             pg.goto(f"{PROXY}/produit/{i}")
+        pg.wait_for_timeout(1300)
         pg.screenshot(path=shots / "shop_product.png", full_page=True)
         pg.get_by_role("button", name="Ajouter au panier", exact=True).click()
         check("compteur du panier", pg.locator("#count").text_content() == "1")
+        check("produit animé vers le panier", pg.locator(".flyer").count() == 1)
+        pg.wait_for_function("() => !document.querySelector('.flyer')")
         pg.locator("#rv").fill("Très bon, l'affinage est parfait !")
         pg.get_by_role("button", name="Publier").click()
         pg.wait_for_function("() => document.getElementById('rvmsg').textContent.includes('Merci')")
@@ -58,6 +69,11 @@ try:
         pg.goto(PROXY + "/panier")
         pg.wait_for_selector("#basket table")
         check("panier affiché", "Chorizo doux" in pg.locator("#basket").text_content())
+        pg.get_by_role("button", name="Ajouter un article : Chorizo doux").click()
+        check("quantité augmentée", pg.locator("#count").text_content() == "2" and "26,00" in pg.locator("#basket").text_content())
+        pg.get_by_role("button", name="Retirer un article : Chorizo doux").click()
+        check("quantité diminuée", pg.locator("#count").text_content() == "1")
+        pg.screenshot(path=shots / "shop_cart.png")
         pg.get_by_role("button", name="Vider le panier").click()
         check("panier vidé", "vide" in pg.locator("#basket").text_content())
         pg.goto(PROXY + "/login")
@@ -85,6 +101,7 @@ try:
         pg.get_by_role("button", name="Rechercher").click()
         pg.wait_for_selector("text=Requête bloquée")
         check("page de blocage sans fuite", "mot-de-passe-fictif" not in pg.content())
+        pg.wait_for_timeout(700)
         pg.screenshot(path=shots / "block.png")
         pg.get_by_role("link", name="Retour à la boutique").click()
         pg.wait_for_selector(".hero")
@@ -104,6 +121,7 @@ try:
         # --- sans WAF : les failles sont réelles
         pg.goto(SHOP + "/search?q=' UNION SELECT 1,login,password FROM users--")
         check("fuite visible sans WAF", "mot-de-passe-fictif" in pg.locator("main").text_content())
+        pg.wait_for_timeout(1300)
         pg.screenshot(path=shots / "shop_leak.png", full_page=True)
         pg.goto(SHOP + "/hello?name=<script>alert(1)</script>")
         check("XSS réel sans WAF", dialogs == ["1"], dialogs)
@@ -119,11 +137,31 @@ try:
               and "default-src 'none'" in r.headers["content-security-policy"] and r.headers["x-waf"] == "blocked")
         r = c.post(PROXY + "/comment", content=b"x", headers={"Accept": "text/html", "Content-Encoding": "gzip"})
         check("refus en page HTML", r.status_code == 415 and "text/html" in r.headers["content-type"])
+        for w in (700, 768, 980, 1280, 1920):
+            pg.set_viewport_size(dict(width=w, height=900))
+            for path in ("/", "/search?q=", "/produit/1", "/login", "/panier", "/hello?name=Camille"):
+                pg.goto(PROXY + path)
+                check(f"pas de débordement {w} {path}", pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
+            pg.goto(PROXY + "/")
+            pg.wait_for_timeout(2300)
+            check(f"texte d'accueil hors du disque jaune {w}", pg.evaluate("""() => { const s = document.querySelector('.sun').getBoundingClientRect();
+                const r = s.width / 2, x = s.left + r, y = s.top + r;
+                return [...document.querySelectorAll('.hero p, .hero h1 span, .hero .btn')].every(e => { const g = document.createRange(); g.selectNodeContents(e);
+                    return [...g.getClientRects()].every(b => Math.hypot(Math.max(0, x - b.right), Math.max(0, b.top - y, y - b.bottom)) >= r); }); }"""))
+            pg.screenshot(path=shots / f"shop_{w}.png")
+        pg.emulate_media(reduced_motion="reduce")
+        pg.goto(PROXY + "/")
+        check("animations réduites : tout visible", pg.evaluate("() => [...document.querySelectorAll('.card, .aisle, .greet, .hero p, .float')].every(e => getComputedStyle(e).opacity === '1')"))
+        pg.emulate_media(reduced_motion="no-preference")
         pg.set_viewport_size(dict(width=390, height=844))
+        pg.goto(PROXY + "/search?q=<script>alert(1)</script>")
+        check("pas de débordement mobile blocage", pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
+        pg.screenshot(path=shots / "block_mobile.png")
         for path in ("/", "/search?q=", "/produit/1", "/login", "/panier"):
             pg.goto(PROXY + path)
             check(f"pas de débordement mobile {path}", pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
             if path == "/":
+                pg.wait_for_timeout(2300)
                 pg.screenshot(path=shots / "shop_mobile.png")
         b.close()
 finally:

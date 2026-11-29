@@ -6,96 +6,145 @@
 <title>Mini-WAF : console de sécurité</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/style.css">
+<script src="/gsap.min.js" defer></script>
+<script src="/fx.js" defer></script>
+<script src="/app.js" defer></script>
 </head>
 <body>
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 20 6v6c0 5-3.500 8-8 9.500C7.500 20 4 17 4 12V6Zm-3.500 9 2.500 2.500 4.500-5"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+</svg>
+
 <header class="top">
-  <div class="brand">
-    <svg viewBox="0 0 32 36" width="30" height="34" aria-hidden="true"><path d="M16 2 29 7v11c0 9-6 13-13 16C9 31 3 27 3 18V7Z" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linejoin="round"/><path d="m10 18 4.500 4.500L22 14" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <div><h1>Mini-WAF</h1><p>Console de sécurité</p></div>
-  </div>
+  <a class="brand" href="#tableau"><span class="logo"><svg><use href="#i-shield"/></svg></span>Mini-WAF</a>
+  <nav class="tabs" aria-label="Sections"><span id="pill" aria-hidden="true"></span>
+    <a href="#tableau" data-view="tableau">Tableau de bord</a><a href="#simulateur" data-view="simulateur">Simulateur</a><a href="#journal" data-view="journal">Journal</a>
+  </nav>
+  <h1 id="title" class="sr">Tableau de bord</h1>
+  <nav class="ext" aria-label="Boutique"><a id="l-waf" target="_blank" rel="noopener noreferrer">Boutique protégée</a><a id="l-shop" target="_blank" rel="noopener noreferrer">Sans protection</a></nav>
   <p id="state" class="state" role="status">Connexion…</p>
-  <nav aria-label="Boutique"><a id="l-waf" target="_blank" rel="noopener noreferrer">Boutique protégée</a><a id="l-shop" target="_blank" rel="noopener noreferrer">Sans protection</a></nav>
   <fieldset class="switch">
     <legend class="sr">Mode du WAF</legend>
     <label><input type="radio" name="mode" value="block"><span>Bloquer</span></label>
     <label><input type="radio" name="mode" value="monitor"><span>Observer</span></label>
   </fieldset>
+  <button type="button" id="theme" class="icon" aria-label="Changer de thème"><svg><use href="#i-theme"/></svg></button>
 </header>
 
 <main>
-<section class="overview" aria-label="Activité">
-  <div class="tiles">
-    <div class="tile"><span class="badge allowed">✓ Autorisées</span><strong id="n-allowed">0</strong></div>
-    <div class="tile"><span class="badge blocked">✕ Bloquées</span><strong id="n-blocked">0</strong></div>
-    <div class="tile"><span class="badge flagged">! Signalées</span><strong id="n-flagged">0</strong></div>
-    <div class="tile"><span class="badge refused">⊘ Refusées</span><strong id="n-refused">0</strong></div>
-    <div class="tile"><span class="badge">Analyse médiane</span><strong id="lat">–</strong></div>
-    <div class="tile"><span class="badge">Seuil de blocage</span><strong id="thr">–</strong></div>
+<section data-page="tableau" hidden aria-label="Tableau de bord">
+  <div class="hero" data-in>
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <div class="copy">
+      <h2><i><span class="big" id="n-blocked">0</span></i><i><span>requêtes</span></i><i><span>stoppées net.</span></i></h2>
+      <p id="rate">Aucun trafic pour l’instant</p>
+      <a class="cta" href="#simulateur">Lancer une attaque</a>
+    </div>
+    <p class="legend"><span class="badge allowed">Autorisées</span><span class="badge blocked">Bloquées</span><span class="badge flagged">Signalées</span><span class="badge refused">Refusées</span></p>
   </div>
-  <div class="panel chart">
-    <div class="row between"><h2>Trafic de la dernière minute</h2>
-      <p class="legend"><span class="badge allowed">Autorisées</span><span class="badge blocked">Bloquées</span><span class="badge flagged">Signalées</span><span class="badge refused">Refusées</span></p></div>
-    <svg id="chart" viewBox="0 0 900 130" role="img" aria-label="Nombre de requêtes par tranche de deux secondes sur la dernière minute, par décision. Le détail figure dans le journal."></svg>
-    <p class="row between muted"><span>il y a 60 s</span><span id="peak"></span><span>maintenant</span></p>
+  <div class="kpis" data-in>
+    <div class="kpi"><span>Requêtes reçues</span><strong id="n-total">0</strong><small>depuis le démarrage</small></div>
+    <div class="kpi"><span class="badge allowed">Autorisées</span><strong id="n-allowed">0</strong><small>transmises à la boutique</small></div>
+    <div class="kpi"><span class="badge flagged">Signalées</span><strong id="n-flagged">0</strong><small>suspectes mais transmises</small></div>
+    <div class="kpi"><span class="badge refused">Refusées</span><strong id="n-refused">0</strong><small>analyse impossible</small></div>
+    <div class="kpi"><span>Analyse médiane</span><strong id="lat">–</strong><small id="p95">–</small></div>
+  </div>
+  <div class="bento">
+<div class="panel w8" data-in>
+    <div class="head"><div><h2>Trafic par décision</h2><p class="muted" id="peak"></p></div>
+      <fieldset class="switch"><legend class="sr">Période</legend>
+        <label><input type="radio" name="range" value="1" checked><span>1 min</span></label>
+        <label><input type="radio" name="range" value="5"><span>5 min</span></label>
+        <label><input type="radio" name="range" value="15"><span>15 min</span></label>
+      </fieldset></div>
+    <p class="legend"><span class="badge allowed">Autorisées</span><span class="badge blocked">Bloquées</span><span class="badge flagged">Signalées</span><span class="badge refused">Refusées</span></p>
+    <div class="plot" id="plot" tabindex="0" role="img" aria-label="Nombre de requêtes dans le temps, par décision. Flèches gauche et droite pour parcourir. Le détail figure dans le journal.">
+      <svg id="chart"></svg><div class="tip" id="tip" hidden></div>
+    </div>
+    <p class="axis"><span id="from">il y a 1 min</span><span>maintenant</span></p>
+  </div>
+<div class="panel w4" data-in><h2>Distribution des scores</h2><p class="muted" id="histnote">Seuil de blocage : –</p>
+      <div class="hist" id="hist" role="img"></div><p class="axis"><span>0 bénin</span><span>1 attaque</span></p></div>
+<div class="panel w7" data-in>
+    <div class="head"><h2>Dernières menaces</h2><a class="more" href="#journal">Voir le journal</a></div>
+    <ul id="recent" class="recent"></ul><p class="empty" id="norecent">Aucune menace détectée. Lancez un scénario dans le simulateur.</p>
+  </div>
+<div class="w5 stack">
+<div class="panel " data-in><h2>Attaques par type</h2><p class="muted">Bloquées ou signalées, 500 derniers événements</p><div id="by-family" class="bars"></div></div>
+<div class="panel " data-in><h2>Emplacement de la menace</h2><p class="muted">Bloquées ou signalées, 500 derniers événements</p><div id="by-where" class="bars"></div></div>
+</div>
   </div>
 </section>
 
-<div class="work">
-  <section class="panel">
-    <h2>Scénarios</h2>
-    <div id="cases"></div>
-    <form id="form">
-      <h2>Requête</h2>
-      <label for="via">Point d'entrée</label>
-      <select id="via">
-        <option value="search">URL : /search?q=</option>
-        <option value="hello">URL : /hello?name=</option>
-        <option value="login">Formulaire : /login</option>
-        <option value="comment">JSON : /comment</option>
-        <option value="cookie">Cookie</option>
-        <option value="ua">User-Agent</option>
-      </select>
-      <label for="payload">Contenu</label>
-      <textarea id="payload" rows="3" spellcheck="false" maxlength="20000"></textarea>
-      <div class="row">
-        <button type="submit" class="primary">Envoyer</button>
-        <button type="button" id="burst">Rafale de 20 requêtes</button>
+<section data-page="simulateur" hidden aria-label="Simulateur">
+  <div class="work">
+    <div class="panel catalog" data-in>
+      <div class="head"><h2>Scénarios</h2><button type="button" id="burst">Rafale de 20 requêtes</button></div>
+      <div id="cases"></div>
+    </div>
+    <div class="stack">
+      <div class="arena" data-in><canvas id="simstage" aria-hidden="true"></canvas><span class="label">Le bouclier en direct</span><div id="chip" aria-hidden="true"></div></div>
+      <form id="form" class="panel" data-in>
+        <div class="compose">
+          <div><label for="via">Point d'entrée</label>
+          <select id="via">
+            <option value="search">URL : /search?q=</option>
+            <option value="hello">URL : /hello?name=</option>
+            <option value="login">Formulaire : /login</option>
+            <option value="comment">JSON : /comment</option>
+            <option value="cookie">Cookie</option>
+            <option value="ua">User-Agent</option>
+          </select></div>
+          <div><label for="payload">Contenu</label>
+          <textarea id="payload" rows="2" spellcheck="false" maxlength="20000"></textarea></div>
+          <button type="submit" class="primary">Envoyer</button>
+        </div>
+      </form>
+      <div class="panel" data-in>
+        <h2 class="sr">Analyse</h2>
+        <ol class="path" aria-label="Trajet de la requête">
+          <li id="p-client"><b>Client</b><span>envoie</span></li>
+          <li id="p-waf"><b>WAF</b><span>analyse</span></li>
+          <li id="p-shop"><b>Boutique</b><span>en attente</span></li>
+        </ol>
+        <div id="verdict" role="status">Choisissez un scénario ou écrivez une requête.</div>
+        <div class="meter" id="meter" hidden>
+          <div class="track"><div class="fill" id="fill"></div><div class="tick" id="tick"></div></div>
+          <div class="scale"><span>0</span><span id="thtext"></span><span>1</span></div>
+        </div>
+        <div class="cols">
+          <article><h3>Sans WAF</h3><p id="d-status" class="muted">–</p><div id="d-rich"></div><details><summary>Réponse brute</summary><pre id="d-body"></pre></details></article>
+          <article><h3>Avec WAF</h3><p id="w-status" class="muted">–</p><div id="w-rich"></div><details><summary>Réponse brute</summary><pre id="w-body"></pre></details></article>
+        </div>
       </div>
-    </form>
-  </section>
-
-  <section class="panel result">
-    <h2>Analyse</h2>
-    <ol class="path" id="path" aria-label="Trajet de la requête">
-      <li id="p-client"><b>Client</b><span>envoie</span></li>
-      <li id="p-waf"><b>WAF</b><span>analyse</span></li>
-      <li id="p-shop"><b>Boutique</b><span>en attente</span></li>
-    </ol>
-    <div id="verdict" role="status">Choisis un scénario ou écris une requête.</div>
-    <div class="meter" id="meter" hidden>
-      <div class="track"><div class="fill" id="fill"></div><div class="tick" id="tick"></div></div>
-      <div class="scale"><span>0</span><span id="thtext"></span><span>1</span></div>
     </div>
-    <div class="cols">
-      <article><h3>Sans WAF</h3><p id="d-status" class="muted">–</p><div id="d-rich"></div><details><summary>Réponse brute</summary><pre id="d-body"></pre></details></article>
-      <article><h3>Avec WAF</h3><p id="w-status" class="muted">–</p><div id="w-rich"></div><details><summary>Réponse brute</summary><pre id="w-body"></pre></details></article>
-    </div>
-  </section>
-</div>
-
-<section class="panel feed">
-  <div class="row between"><h2>Journal des requêtes</h2>
-    <label class="filter">Afficher <select id="filter"><option value="">Toutes</option><option value="allowed">Autorisées</option><option value="blocked">Bloquées</option><option value="flagged">Signalées</option><option value="refused">Refusées</option></select></label></div>
-  <div class="scroll" tabindex="0" role="region" aria-label="Journal des requêtes">
-    <table>
-      <thead><tr><th>Heure</th><th>Décision</th><th>Requête</th><th>Emplacement</th><th>Type</th><th class="num">Score</th><th class="num">ms</th></tr></thead>
-      <tbody id="feed"></tbody>
-    </table>
   </div>
-  <p class="muted" id="empty">Aucune requête pour l'instant.</p>
+</section>
+
+<section data-page="journal" hidden aria-label="Journal">
+  <div class="panel feed" data-in>
+    <div class="head filters">
+      <div><label for="query">Rechercher</label><input id="query" type="search" placeholder="Chemin, contenu, emplacement" autocomplete="off"></div>
+      <div><label for="filter">Décision</label><select id="filter"><option value="">Toutes</option><option value="allowed">Autorisées</option><option value="blocked">Bloquées</option><option value="flagged">Signalées</option><option value="refused">Refusées</option></select></div>
+      <p class="muted" id="shown"></p>
+    </div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Journal des requêtes">
+      <table>
+        <thead><tr><th>Heure</th><th>Décision</th><th>Requête</th><th>Emplacement</th><th>Type</th><th class="num">Score</th><th class="num">ms</th></tr></thead>
+        <tbody id="feed"></tbody>
+      </table>
+    </div>
+    <p class="empty" id="empty">Aucune requête à afficher.</p>
+  </div>
 </section>
 </main>
-<footer class="muted">Test final à l'aveugle (708 attaques OWASP CRS) : 47,7 % détectées, 0,18 % de faux positifs sur 4 899 textes. Les scénarios ci-dessus ne mesurent pas la performance.</footer>
-<script src="/app.js"></script>
+<footer>Test final à l'aveugle (708 attaques OWASP CRS) : 47,7 % détectées, 0,18 % de faux positifs sur 4 899 textes. Les scénarios et compteurs de cette console ne mesurent pas la performance du modèle.</footer>
+
+<dialog id="drawer" aria-labelledby="dr-title">
+  <div class="head"><h2 id="dr-title">Événement</h2><button type="button" class="icon" id="dr-close" aria-label="Fermer"><svg><use href="#i-close"/></svg></button></div>
+  <dl id="dr-list"></dl><h3>Requête</h3><pre id="dr-req"></pre>
+</dialog>
 </body>
 </html>
